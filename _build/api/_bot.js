@@ -127,7 +127,7 @@ export function localReply({ page, messages }) {
   const hasWhen = is('date', all) || is('urgent', all);
   let lead = '';
   if (known && (hasPlace || hasWhen || is('phone', all))) {
-    const names = (before.length ? before : [pageSvc.slug]).slice(0, 2).map((s) => lc(svcBy(s).name)).join(', ');
+    const names = (now.length ? focus : before.length ? before : [pageSvc.slug]).slice(0, 2).map((s) => lc(svcBy(s).name)).join(', ');
     lead = `<lead>Здравствуйте! Заявка с сайта ${KB.url.replace('https://', '')}: ${names}. ${users.slice(-4).join('; ').replace(/\s+/g, ' ').slice(0, 400)}</lead>`;
     add('Нажмите кнопку ниже — заявка с вашим описанием уйдёт в WhatsApp, ' + (isMat ? 'мы подтвердим цену и время доставки.' : 'мастер подтвердит цену и время.'));
   } else if (known && !hasPlace) {
