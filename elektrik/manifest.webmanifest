@@ -1,12 +1,14 @@
 {
  "name": "Электрик Aleke",
  "short_name": "Электрик",
+ "id": "/",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
- "background_color": "#FFD21F",
- "theme_color": "#FFD21F",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "lang": "ru",
+ "description": "Все виды электромонтажных работ: от розетки и люстры до замены проводки и сборки электрощита. Выезжаем по всем районам Алматы.",
  "icons": [
   {
    "src": "/icon-192.png",

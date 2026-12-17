@@ -1,12 +1,14 @@
 {
  "name": "Aleke Сыпучие материалы",
  "short_name": "Сыпучие материалы",
+ "id": "/",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
- "background_color": "#C4561E",
- "theme_color": "#C4561E",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "lang": "ru",
+ "description": "Песок, щебень, отсев, ПГС, гравий, керамзит, чернозём и грунт. Доставляем самосвалом по Алматы.",
  "icons": [
   {
    "src": "/icon-192.png",

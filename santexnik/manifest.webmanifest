@@ -1,12 +1,14 @@
 {
  "name": "Сантехник Aleke",
  "short_name": "Сантехник",
+ "id": "/",
  "start_url": "/",
  "scope": "/",
  "display": "standalone",
- "background_color": "#0A6FB5",
- "theme_color": "#0A6FB5",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "lang": "ru",
+ "description": "Все виды сантехнических работ: от засора и протечки до замены труб и установки бойлера. Выезжаем по всем районам Алматы.",
  "icons": [
   {
    "src": "/icon-192.png",

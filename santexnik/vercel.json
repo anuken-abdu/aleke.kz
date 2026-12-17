@@ -4,7 +4,7 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/fonts/(.*)",
+      "source": "/(fonts|img)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
