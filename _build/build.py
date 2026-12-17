@@ -449,7 +449,7 @@ class Site:
   <div class="foot-g">
     <div><b>{E(c['brand'])}</b><p>{T(c['lead'])}</p><a href="tel:{PHONE}" style="font-weight:700;color:var(--ink);margin-top:10px">{PHONE_FMT}</a><a href="{self.wa()}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div><b>{SEC_NAME[self.key]}</b>{svc}</div>
-    <div><b>Другие услуги Aleke</b>{other}</div>
+    <div><b>Другие услуги Aleke</b>{other}<a href="https://aleke.kz/">Все мастера Aleke</a></div>
   </div>
   <div class="foot-bot"><span>© 2026 {E(c['brand'])}, Алматы</span><span>Разработка сайта — <a href="https://www.anuken.kz/" target="_blank" rel="noopener" style="display:inline">Anuken</a></span></div>
 </div></footer>
@@ -692,7 +692,7 @@ class Site:
         L += [f'- [{s["h"]}]({self.surl(s, True)}): {s["short"]}. {s["intro"]}' for s in c['services']]
         L += ['', '## Частые вопросы'] + [f'- {q} {a}' for q, a in c['faq']]
         L += ['', '## Статьи'] + [f'- [{a["title"]}]({self.aurl(a, True)}): {a["desc"]}' for a in c['articles']]
-        L += ['', '## Другие услуги Aleke в Алматы'] + [f'- {SITES[k]["h1"]}: https://{SITES[k]["domain"]}/' for k in SITES if k != self.key]
+        L += ['', '## Другие услуги Aleke в Алматы'] + [f'- {SITES[k]["h1"]}: https://{SITES[k]["domain"]}/' for k in SITES if k != self.key] + ['- Все направления Aleke: https://aleke.kz/']
         self.write('llms.txt', '\n'.join(L) + '\n')
         man = dict(name=c['brand'], short_name=c['short'], start_url='/', scope='/', display='standalone', background_color=THEMES[self.key]['color'], theme_color=THEMES[self.key]['color'], lang='ru',
                    icons=[dict(src='/icon-192.png', sizes='192x192', type='image/png'), dict(src='/icon-512.png', sizes='512x512', type='image/png'), dict(src='/icon-512.png', sizes='512x512', type='image/png', purpose='maskable')])
