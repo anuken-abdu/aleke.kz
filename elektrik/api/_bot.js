@@ -30,7 +30,7 @@ const OTHER = {
 const DIST = KB.districts.map(([n, loc]) => [n, loc, R(n.slice(0, 6).toLowerCase())]);
 
 const svcBy = (slug) => KB.services.find((s) => s.slug === slug);
-const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const lc = (s) => (s.slice(0, 2) === s.slice(0, 2).toUpperCase() ? s : s.charAt(0).toLowerCase() + s.slice(1));
 const num = (s) => parseFloat(String(s).replace(',', '.'));
 const f1 = (v) => (Math.round(v * 10) / 10).toLocaleString('ru-RU');
 
@@ -127,7 +127,7 @@ export function localReply({ page, messages }) {
   const hasWhen = is('date', all) || is('urgent', all);
   let lead = '';
   if (known && (hasPlace || hasWhen || is('phone', all))) {
-    const names = (before.length ? before : [pageSvc.slug]).slice(0, 2).map((s) => svcBy(s).name.toLowerCase()).join(', ');
+    const names = (before.length ? before : [pageSvc.slug]).slice(0, 2).map((s) => lc(svcBy(s).name)).join(', ');
     lead = `<lead>Здравствуйте! Заявка с сайта ${KB.url.replace('https://', '')}: ${names}. ${users.slice(-4).join('; ').replace(/\s+/g, ' ').slice(0, 400)}</lead>`;
     add('Нажмите кнопку ниже — заявка с вашим описанием уйдёт в WhatsApp, ' + (isMat ? 'мы подтвердим цену и время доставки.' : 'мастер подтвердит цену и время.'));
   } else if (known && !hasPlace) {

@@ -25,7 +25,7 @@ function parse(t,fin){
 function bubble(cls,h){var d=document.createElement('div');d.className='msg '+cls;d.innerHTML=h;el.b.appendChild(d);return d;}
 function waBtn(t){var a=document.createElement('a');a.className='msg-wa';a.target='_blank';a.rel='noopener';a.href=wa(t);a.innerHTML=ic('wa')+'<span>Отправить заявку в WhatsApp</span>';el.b.appendChild(a);}
 function cards(list){list.forEach(function(s){var c=svc(s);if(!c)return;var d=document.createElement('div');d.className='sv';
-  d.innerHTML='<b>'+esc(c.n)+'</b><p>'+esc(c.d)+'</p><div><a class="m" href="'+c.u+'">Подробнее</a><a class="w" target="_blank" rel="noopener" href="'+wa('Здравствуйте! Интересует: '+c.n.toLowerCase()+'.')+'">'+ic('wa')+'WhatsApp</a></div>';
+  d.innerHTML='<b>'+esc(c.n)+'</b><p>'+esc(c.d)+'</p><div><a class="m" href="'+c.u+'">Подробнее</a><a class="w" target="_blank" rel="noopener" href="'+wa('Здравствуйте! Интересует: '+(c.n.slice(0,2)===c.n.slice(0,2).toUpperCase()?c.n:c.n.charAt(0).toLowerCase()+c.n.slice(1))+'.')+'">'+ic('wa')+'WhatsApp</a></div>';
   el.b.appendChild(d);});}
 function scroll(){el.b.scrollTop=el.b.scrollHeight;}
 function render(){

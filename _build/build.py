@@ -22,6 +22,9 @@ def typo(s):
     s = re.sub(r'(\d)-(\d)', '\\1\u2011\\2', s)
     return s.replace(' —', NB + '—')
 
+def lc(s):
+    return s[:1].lower() + s[1:] if s[:2] != s[:2].upper() else s
+
 def T(s):
     return E(typo(s))
 
@@ -566,11 +569,11 @@ class Site:
               {'@type': 'Service', 'name': s['h'], 'description': s['intro'], 'url': self.url + u, 'provider': {'@id': self.url + '/#org'}, 'areaServed': {'@type': 'City', 'name': 'Алматы'}},
               self.bc_ld([(n, x or u) for n, x in crumbs]), self.faq_ld(s['faq'])]}
         title = f'{s["h"]} — {c["brand"]}'
-        desc = f'{s["h"]}: {s["short"].lower()}. {s["intro"].split(". ")[0]}. Звоните: {PHONE_FMT}.'
+        desc = f'{s["h"]}: {lc(s["short"])}. {s["intro"].split(". ")[0].rstrip(".")}. Звоните: {PHONE_FMT}.'
         rows = ''.join(f'<li>{T(w)}</li>' for w in s['works'])
         rel = ''.join(f'<a href="{self.surl(o)}">{E(o["name"])}</a>' for o in c['services'] if o['slug'] != s['slug'])
         dist = ''.join(f'<a href="{self.durl(d)}">{d[1]} район</a>' for d in DISTRICTS)
-        wa = self.wa(f'Здравствуйте! Интересует: {s["name"].lower()}.')
+        wa = self.wa(f'Здравствуйте! Интересует: {lc(s["name"])}.')
         body = self.head(title, desc, u, ld) + self.header() + f'''
 <main class="page"><div class="wrap">
   {self.crumbs(crumbs)}
@@ -683,7 +686,7 @@ class Site:
         self.write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
         bots = ['Googlebot', 'Bingbot', 'YandexBot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckAssistBot', 'meta-externalagent']
         self.write('robots.txt', ''.join(f'User-agent: {b}\nAllow: /\nDisallow: /api/\n\n' for b in bots) + f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {self.url}/sitemap.xml\n')
-        L = [f'# {c["brand"]} — {c["h1"].lower()}', '', f'> {c["about"]}', '',
+        L = [f'# {c["brand"]} — {lc(c["h1"])}', '', f'> {c["about"]}', '',
              '## Контакты', f'- Телефон и WhatsApp: {PHONE_FMT} (https://wa.me/{WA})', f'- Город: Алматы, выезд во все районы: ' + ', '.join(d[1] for d in DISTRICTS), f'- Сайт: {self.url}/', '',
              f'## {SEC_NAME[self.key]}']
         L += [f'- [{s["h"]}]({self.surl(s, True)}): {s["short"]}. {s["intro"]}' for s in c['services']]
