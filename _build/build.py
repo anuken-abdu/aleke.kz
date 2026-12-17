@@ -350,7 +350,7 @@ class Site:
 <div class="{cls}">{"".join(f'<div class="card"><h3>{T(t)}</h3><p>{T(d)}</p></div>' for t, d in items)}</div></div></section>'''
 
     def tags_block(self):
-        tags = self.n.get('tags') or [w for s in self.c['services'] for w in s['works'][:2]]
+        tags = self.n.get('tags') or list(dict.fromkeys(w for s in self.c['services'] for w in s['works'][:2]))
         return f'''<section class="sec" style="padding-top:0"><div class="wrap"><div class="sec-h"><div><h2>{self.n['tags_h']}</h2></div><p>{T(self.n['tags_p'])}</p></div>
 <div class="tags">{"".join(f"<span>{T(t)}</span>" for t in tags)}</div></div></section>'''
 
