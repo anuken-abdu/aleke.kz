@@ -7,6 +7,7 @@ from urllib.parse import quote
 from content import SITES, PHONE, PHONE_FMT, WA, DISTRICTS
 from niche import NICHE, SUBURBS
 import style
+import og
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, '_build')
@@ -228,7 +229,7 @@ class Site:
         return f'<nav class="crumbs" aria-label="Навигация">{"".join(out)}</nav>'
 
     # ----- каркас страницы
-    def head(self, path, title, desc, extra='', preload='', noindex=False):
+    def head(self, path, title, desc, extra='', preload='', noindex=False, og_img='/og.png'):
         return f'''<!doctype html>
 <html lang="ru">
 <head>
@@ -241,7 +242,7 @@ class Site:
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="{E(self.c['brand'])}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{self.url}{path}"><meta property="og:image" content="{self.url}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="{self.url}{path}"><meta property="og:image" content="{self.url}{og_img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
@@ -302,8 +303,8 @@ class Site:
         with open(p, 'w', encoding='utf-8') as f:
             f.write(s)
 
-    def page(self, path, title, desc, body, cur='', extra='', up='/', prio='0.6', preload=''):
-        h = self.head(path, title, desc, extra, preload) + self.header(cur) + f'<main id="main">{body}</main>' + self.footer(up)
+    def page(self, path, title, desc, body, cur='', extra='', up='/', prio='0.6', preload='', og_img='/og.png'):
+        h = self.head(path, title, desc, extra, preload, og_img=og_img) + self.header(cur) + f'<main id="main">{body}</main>' + self.footer(up)
         h = re.sub(r'\n\s*\n+', '\n', h)
         self.write(path.strip('/') + '/index.html' if path != '/' else 'index.html', h)
         self.pages.append((path, prio))
@@ -460,7 +461,7 @@ class Site:
             svc['image'] = f'{self.url}/img/{s["slug"]}-1600.webp'
         extra = self.ld(svc) + self.ld({'@context': 'https://schema.org'} | self.org()) + self.crumbs_ld(items) + self.faq_ld(faq)
         self.page(path, f'{s["h"]} | {PHONE_FMT}', f'{s["h"]}: {lc(s["short"])}. {s["intro"].split(". ")[0].rstrip(".")}. Звоните: {PHONE_FMT}.',
-                  body, f'/{self.sec}/', extra, f'/{self.sec}/', '0.9', self.preload(s['slug']))
+                  body, f'/{self.sec}/', extra, f'/{self.sec}/', '0.9', self.preload(s['slug']), og_img=f'/og/{s["slug"]}.png')
 
     def other(self, cur):
         o = [s for s in self.c['services'] if s['slug'] != cur][:4]
@@ -593,8 +594,17 @@ class Site:
         self.css_v = hashlib.md5(css.encode()).hexdigest()[:8]
         self.js_v = hashlib.md5(open(os.path.join(B, 'assets', 'site.js'), 'rb').read() + open(os.path.join(B, 'assets', 'chat.js'), 'rb').read()).hexdigest()[:8]
 
+    def banners(self):
+        n, c = self.n, self.c
+        ph = lambda name: next((os.path.join(B, 'photos', self.key, name + e) for e in ('.png', '.webp') if os.path.exists(os.path.join(B, 'photos', self.key, name + e))), None)
+        a, b, _ = n['h1']
+        og.banner(os.path.join(self.out, 'og.png'), n['logo'], '', a, b, n['tagline'], self.col, ph('hero'))
+        for s in c['services']:
+            og.banner(os.path.join(self.out, 'og', s['slug'] + '.png'), n['logo'], '', s['name'], 'в Алматы', s['short'].replace('\u2011', '-'), self.col, ph(s['slug']))
+        og.icons(self.out, {'santexnik': 'С', 'elektrik': 'Э', 'perevozki': 'П'}[self.key], self.col)
+
     def build(self):
-        keep = ('og.png', 'icon-192.png', 'icon-512.png', 'favicon.svg')
+        keep = ()
         if os.path.isdir(self.out):
             for x in os.listdir(self.out):
                 if x not in keep:
@@ -602,6 +612,7 @@ class Site:
                     shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
         os.makedirs(os.path.join(self.out, 'api'), exist_ok=True)
         self.img = process_photos(self.key, self.out)
+        self.banners()
         self.assets()
         self.home()
         self.services_index()

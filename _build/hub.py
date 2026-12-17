@@ -5,6 +5,7 @@ from build import ROOT, B, TODAY, E, T, SPRITE, ic
 from content import SITES, PHONE, PHONE_FMT, WA, DISTRICTS
 from niche import NICHE
 import style
+import og
 
 OUT = os.path.join(ROOT, 'main')
 URL = 'https://aleke.kz'
@@ -150,11 +151,10 @@ def w(path, s, mode='w'):
 
 
 def build():
-    keep = {f: open(os.path.join(OUT, f), 'rb').read() for f in ('og.png', 'icon-192.png', 'icon-512.png', 'favicon.svg') if os.path.exists(os.path.join(OUT, f))}
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, 'fonts'))
-    for f, b in keep.items():
-        w(f, b, 'wb')
+    og.banner(os.path.join(OUT, 'og.png'), ('Aleke', 'Алматы'), '', 'Мастера', 'в Алматы', 'Сантехник, электрик, сыпучие материалы', COL)
+    og.icons(OUT, 'A', COL)
     for f in ('montserrat-cyrillic-800-normal', 'montserrat-latin-800-normal', 'golos-text-cyrillic-400-normal', 'golos-text-latin-400-normal',
               'golos-text-cyrillic-600-normal', 'golos-text-latin-600-normal'):
         shutil.copy(os.path.join(B, 'fonts', f + '.woff2'), os.path.join(OUT, 'fonts'))
