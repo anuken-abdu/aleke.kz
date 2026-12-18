@@ -24,7 +24,9 @@ def typo(s):
     s = re.sub(r'(\d)-(\d)', '\\1\u2011\\2', s)
     s = s.replace(PHONE_FMT, PHONE_FMT.replace(' ', NB))
     if s.count(' ') >= 3:
-        s = re.sub(r' ([^ ]{1,16})$', NB + r'\1', s)
+        m = re.search(r'([^ \u00a0]+) ([^ ]{1,16})$', s)
+        if m and len(m.group(1)) + len(m.group(2)) <= 22:  # длинную пару не склеиваем: в узкой колонке она не помещается
+            s = s[:m.start(2) - 1] + NB + m.group(2)
     return s.replace(' —', NB + '—')
 
 
@@ -130,6 +132,14 @@ def process_photos(key, out):
             if a.getextrema()[0] < 250:  # есть прозрачность — вырезанное фото
                 cut = True
                 im = im.crop(a.point(lambda v: 255 if v > 8 else 0).getbbox())
+                # единый холст 4:3: предмет вписан с полями и стоит на нижней линии, все карточки одинаковые
+                obj = im
+                CW, CH = 1600, 1200
+                k = min(CW * .86 / im.width, CH * .88 / im.height)
+                im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+                cv = Image.new('RGBA', (CW, CH), (0, 0, 0, 0))
+                cv.paste(im, ((CW - im.width) // 2, CH - im.height - round(CH * .03)), im)
+                im = cv
         if not cut:
             im = im.convert('RGB')
             W, H = im.size
@@ -144,6 +154,12 @@ def process_photos(key, out):
             k.save(os.path.join(out, 'img', f'{name}-{w}.webp'), 'WEBP', quality=82, method=6)
             if w == 1600:
                 res[name] = (k.width, k.height, 'cut' if cut else 'photo')
+        if cut:  # квадратная миниатюра для строк на телефоне: предмет на всю плитку
+            S = 300
+            k = min(S * .9 / obj.width, S * .9 / obj.height)
+            t = obj.resize((round(obj.width * k), round(obj.height * k)), Image.LANCZOS)
+            sq = Image.new('RGBA', (S, S), (0, 0, 0, 0)); sq.paste(t, ((S - t.width) // 2, (S - t.height) // 2), t)
+            sq.save(os.path.join(out, 'img', f'{name}-sq.webp'), 'WEBP', quality=82, method=6)
     return res
 
 
@@ -196,7 +212,7 @@ class Site:
             return ''
         sz = '(max-width:600px) 100vw, (max-width:1180px) 50vw, 25vw'
         if self.img[name][2] == 'cut':
-            return f'<div class="im">{self.city}{self.picture(name, s["h"], sizes=sz)}</div>'
+            return f'<div class="im">{self.city}<picture><source media="(max-width:600px)" srcset="/img/{name}-sq.webp">{self.picture(name, s["h"], sizes=sz)}</picture></div>'
         return f'<div class="im ph">{self.picture(name, s["h"], sizes=sz)}</div>'
 
     def preload(self, name):
