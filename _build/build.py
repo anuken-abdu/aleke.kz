@@ -328,6 +328,7 @@ class Site:
             f.write(s)
 
     def page(self, path, title, desc, body, cur='', extra='', up='/', prio='0.6', preload='', og_img='/og.png'):
+        self.titles[path] = re.split(r' \| | — ', title)[0].replace('\u00a0', ' ')
         h = self.head(path, title, desc, extra, preload, og_img=og_img) + self.header(cur) + f'<main id="main">{body}</main>' + self.footer(up)
         h = re.sub(r'\n\s*\n+', '\n', h)
         self.write(path.strip('/') + '/index.html' if path != '/' else 'index.html', h)
@@ -591,7 +592,7 @@ class Site:
         self.write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
         bots = ['Googlebot', 'Bingbot', 'YandexBot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User',
                 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckAssistBot', 'meta-externalagent']
-        self.write('robots.txt', ''.join(f'User-agent: {b}\nAllow: /\nDisallow: /api/\n\n' for b in bots) + f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {self.url}/sitemap.xml\n')
+        self.write('robots.txt', ''.join(f'User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\n' for b in bots) + f'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\nSitemap: {self.url}/sitemap.xml\n')
         L = [f'# {c["brand"]} — {lc(c["h1"])}', '', f'> {c["about"]}', '',
              '## Контакты', f'- Телефон и WhatsApp: {PHONE_FMT} (https://wa.me/{WA})', '- Город: Алматы, выезд во все районы: ' + ', '.join(d[1] for d in DISTRICTS),
              f'- Сайт: {self.url}/', f'- Контакты: {self.url}/kontakty/', '', f'## {SEC_NAME[self.key]}']
@@ -607,7 +608,8 @@ class Site:
                           dict(src='/icon-512.png', sizes='512x512', type='image/png', purpose='maskable')])
         self.write('manifest.webmanifest', json.dumps(man, ensure_ascii=False, indent=1))
         vj = {'$schema': 'https://openapi.vercel.sh/vercel.json', 'trailingSlash': True, 'cleanUrls': True,
-              'headers': [{'source': '/(fonts|img)/(.*)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=31536000, immutable'}]},
+              'headers': [{'source': '/stats/(.*)', 'headers': [{'key': 'X-Robots-Tag', 'value': 'noindex, nofollow'}, {'key': 'Cache-Control', 'value': 'no-cache'}]},
+                          {'source': '/(fonts|img)/(.*)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=31536000, immutable'}]},
                           {'source': '/(site.css|site.js|chat.js)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=31536000, immutable'}]},
                           {'source': '/(.*)', 'headers': [{'key': 'X-Content-Type-Options', 'value': 'nosniff'}, {'key': 'Referrer-Policy', 'value': 'strict-origin-when-cross-origin'}]}]}
         self.write('vercel.json', json.dumps(vj, indent=2))
@@ -657,6 +659,7 @@ class Site:
                     p = os.path.join(self.out, x)
                     shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
         os.makedirs(os.path.join(self.out, 'api'), exist_ok=True)
+        self.titles = {}
         self.img = process_photos(self.key, self.out)
         self.banners()
         self.assets()
@@ -678,5 +681,13 @@ class Site:
 
 
 if __name__ == '__main__':
+    import stats_gen
+    built = []
     for k in SITES:
-        Site(k).build()
+        st = Site(k); st.build(); built.append(st)
+    # названия страниц всех сайтов — для панели статистики (общая на все сайты)
+    pages = {st.key: st.titles for st in built}
+    pages['main'] = {'/': 'Главная aleke.kz'}
+    json.dump(pages, open(os.path.join(B, '.pages.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    for st in built:
+        stats_gen.install(st.out, st.key)

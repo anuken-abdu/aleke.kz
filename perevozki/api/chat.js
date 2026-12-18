@@ -1,7 +1,8 @@
 // Чат Aleke: бесплатно. Если задан GROQ_API_KEY или GEMINI_API_KEY (бесплатные ключи без карты) — отвечает ИИ,
-// иначе и при исчерпании лимита — встроенный консультант (_bot.js). Заявки при наличии TG_BOT_TOKEN + TG_CHAT_ID дублируются в Telegram.
+// иначе и при исчерпании лимита — встроенный консультант (_bot.js). Заявки уходят в бот отчётов Aleke и в статистику.
 import { KB } from './_kb.js';
 import { localReply } from './_bot.js';
+import * as L from './_stats.js';
 
 const hits = new Map();
 function allowed(o) {
@@ -39,13 +40,20 @@ ${faq}
 Когда называешь подходящие услуги, в конце ответа ставь метки [[svc:slug]] (до 3, каждая с новой строки). Когда известны услуга и район/адрес или время, добавь в самом конце блок <lead>Здравствуйте! Заявка с сайта: [услуга], [район или адрес], [когда], [описание]</lead> — клиент увидит кнопку отправки в WhatsApp. Не упоминай этот тег. Вопросы не по теме вежливо возвращай к задаче клиента.`;
 }
 
-async function tg(lead) {
-  const t = process.env.TG_BOT_TOKEN, c = process.env.TG_CHAT_ID;
-  if (!t || !c) return;
-  try {
-    await fetch(`https://api.telegram.org/bot${t}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(4000),
-      body: JSON.stringify({ chat_id: c, text: `Заявка из чата ${KB.url.replace('https://', '')}\n\n${lead}` }) });
-  } catch (e) { console.warn('tg', e.message); }
+async function tg(lead, page) {
+  const text = String(lead).replace(/[<>&]/g, '').slice(0, 1500);
+  const jobs = [];
+  if (L.hasDB()) {
+    const d = L.day(0), S = L.SITE + ':';
+    jobs.push(L.redis([['HINCRBY', S + 'd:' + d, 'lead', 1], ['EXPIRE', S + 'd:' + d, 60 * 60 * 24 * 400],
+      ['LPUSH', 'ev', JSON.stringify({ s: L.SITE, t: 'lead', ts: Date.now(), dev: '', city: '', src: text.slice(0, 120), p: String(page || '/').slice(0, 100), n: 1 })], ['LTRIM', 'ev', 0, 599]]));
+  }
+  if (process.env.TG_BOT_TOKEN) {
+    for (const chat of await L.chats(L.SITE)) jobs.push(L.tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', disable_web_page_preview: true,
+      text: `<b>Заявка из ИИ-чата</b> — ${L.SITES[L.SITE].name}\n\n${text}\n\nСтраница: ${L.SITES[L.SITE].host}${String(page || '/').replace(/[<>&]/g, '')}\n\nКлиенту показана кнопка «Отправить в WhatsApp» с этой заявкой, обычно он пишет следом.`,
+      reply_markup: { inline_keyboard: [[L.panelBtn(chat)]] } }));
+  }
+  try { await Promise.all(jobs); } catch (e) { console.warn('tg', e.message); }
 }
 
 export async function POST(request) {
@@ -71,7 +79,7 @@ export async function POST(request) {
   }
   if (!up) {
     const text = localReply({ page, messages: msgs });
-    const m = text.match(/<lead>([\s\S]*?)<\/lead>/); if (m) await tg(m[1]);
+    const m = text.match(/<lead>([\s\S]*?)<\/lead>/); if (m) await tg(m[1], page);
     return new Response(text, { headers });
   }
   const enc = new TextEncoder();
@@ -89,7 +97,7 @@ export async function POST(request) {
           }
         }
         if (!full.trim()) { full = localReply({ page, messages: msgs }); ctl.enqueue(enc.encode(full)); }
-        const m = full.match(/<lead>([\s\S]*?)<\/lead>/); if (m) await tg(m[1]);
+        const m = full.match(/<lead>([\s\S]*?)<\/lead>/); if (m) await tg(m[1], page);
       } catch (e) { console.error(e.message); } finally { ctl.close(); }
     },
   });

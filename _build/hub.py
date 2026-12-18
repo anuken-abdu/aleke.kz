@@ -174,7 +174,7 @@ def build():
     nf = f'<main id="main"><section class="nf"><div class="wrap"><h1>Страница не найдена</h1><p>{T("Возможно, ссылка устарела. Перейдите на главную или выберите направление.")}</p><div class="hero-a" style="justify-content:center">{btn_wa()}<a class="btn btn-ghost" href="/">На главную</a></div></div></section></main>'
     w('404.html', head('/404', 'Страница не найдена | Aleke', DESC, noindex=True) + nf + foot())
     bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'DuckAssistBot', 'meta-externalagent']
-    w('robots.txt', ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in bots) + f'User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n')
+    w('robots.txt', ''.join(f'User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\n' for b in bots) + f'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\nSitemap: {URL}/sitemap.xml\n')
     w('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>{URL}/</loc><lastmod>{TODAY}</lastmod><priority>1.0</priority></url>\n</urlset>\n')
     L = ['# Aleke — мастера в Алматы', '', f'> {DESC}', '', '## Контакты', f'- Телефон и WhatsApp: {PHONE_FMT} (https://wa.me/{WA})',
          '- Город: Алматы, все районы: ' + ', '.join(d[1] for d in DISTRICTS), '', '## Направления']
@@ -186,8 +186,11 @@ def build():
                                           'icons': [{'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}]}, ensure_ascii=False))
     w('vercel.json', json.dumps({'trailingSlash': True,
                                  'redirects': [{'source': '/:path*', 'has': [{'type': 'host', 'value': 'www.aleke.kz'}], 'destination': 'https://aleke.kz/:path*', 'permanent': True}],
-                                 'headers': [{'source': '/(fonts|img)/(.*)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=31536000, immutable'}]},
+                                 'headers': [{'source': '/stats/(.*)', 'headers': [{'key': 'X-Robots-Tag', 'value': 'noindex, nofollow'}, {'key': 'Cache-Control', 'value': 'no-cache'}]},
+                                             {'source': '/(fonts|img)/(.*)', 'headers': [{'key': 'Cache-Control', 'value': 'public, max-age=31536000, immutable'}]},
                                              {'source': '/(.*)', 'headers': [{'key': 'X-Content-Type-Options', 'value': 'nosniff'}, {'key': 'Referrer-Policy', 'value': 'strict-origin-when-cross-origin'}]}]}, indent=1))
+    import stats_gen
+    stats_gen.install(OUT, 'main')
     print('main ok')
 
 
