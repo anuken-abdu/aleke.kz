@@ -242,7 +242,7 @@ class Site:
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="{E(self.c['brand'])}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{self.url}{path}"><meta property="og:image" content="{self.url}{og_img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="{self.url}{path}"><meta property="og:image" content="{self.url}{og_img}?v={self.ogv(og_img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
@@ -593,6 +593,10 @@ class Site:
             shutil.copy(os.path.join(B, 'fonts', f + '.woff2'), fd)
         self.css_v = hashlib.md5(css.encode()).hexdigest()[:8]
         self.js_v = hashlib.md5(open(os.path.join(B, 'assets', 'site.js'), 'rb').read() + open(os.path.join(B, 'assets', 'chat.js'), 'rb').read()).hexdigest()[:8]
+
+    def ogv(self, rel):
+        p = os.path.join(self.out, rel.lstrip('/'))
+        return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8] if os.path.exists(p) else '1'
 
     def banners(self):
         n, c = self.n, self.c

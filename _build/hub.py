@@ -39,6 +39,9 @@ def btn_tel(cls='btn btn-line', label=None):
     return f'<a class="{cls}" href="tel:{PHONE}">{ic("ph")}{label or PHONE_FMT}</a>'
 
 
+OGV = '1'
+
+
 def head(path, title, desc, extra='', noindex=False):
     return f'''<!doctype html>
 <html lang="ru">
@@ -52,7 +55,7 @@ def head(path, title, desc, extra='', noindex=False):
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="Aleke">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
-<meta property="og:url" content="{URL}{path}"><meta property="og:image" content="{URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="{URL}{path}"><meta property="og:image" content="{URL}/og.png?v={OGV}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
@@ -155,6 +158,9 @@ def build():
     os.makedirs(os.path.join(OUT, 'fonts'))
     og.banner(os.path.join(OUT, 'og.png'), ('Aleke', 'Алматы'), '', 'Мастера', 'в Алматы', 'Сантехник, электрик, сыпучие материалы', COL)
     og.icons(OUT, 'A', COL)
+    global OGV
+    import hashlib
+    OGV = hashlib.md5(open(os.path.join(OUT, 'og.png'), 'rb').read()).hexdigest()[:8]
     for f in ('montserrat-cyrillic-800-normal', 'montserrat-latin-800-normal', 'golos-text-cyrillic-400-normal', 'golos-text-latin-400-normal',
               'golos-text-cyrillic-600-normal', 'golos-text-latin-600-normal'):
         shutil.copy(os.path.join(B, 'fonts', f + '.woff2'), os.path.join(OUT, 'fonts'))
