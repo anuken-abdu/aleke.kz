@@ -332,6 +332,21 @@ class Site:
             c += f'<a class="svc-c svc-x {cls}" style="--s4:{s4};--s2:{s2}" href="{E(self.wa(t))}" target="_blank" rel="noopener"><div><h3>{T(h)}</h3><p>{T(p)}</p></div><span class="more">Написать в WhatsApp</span></a>'
         return f'<div class="svc">{c}</div>'
 
+    def home_services(self):
+        n, sv = self.n, self.c['services']
+        if len(sv) <= 10:
+            grid = self.svc_cards(sv)
+            rest = ''
+        else:
+            grid = self.svc_cards(sv[:8], False)
+            m = len(sv) - 8
+            w = 'услуга' if m % 10 == 1 and m % 100 != 11 else 'услуги' if m % 10 in (2, 3, 4) and m % 100 not in (12, 13, 14) else 'услуг'
+            if self.key == 'perevozki':
+                w = 'материал' if m % 10 == 1 and m % 100 != 11 else 'материала' if m % 10 in (2, 3, 4) and m % 100 not in (12, 13, 14) else 'материалов'
+            rest = f'<details class="svc-rest" open><summary>Ещё {m} {w}</summary><div class="dist">' + ''.join(f'<a href="{self.surl(s)}">{E(s["name"])}</a>' for s in sv[8:]) + '</div></details>'
+        return f'''<section class="sec" id="uslugi"><div class="wrap"><div class="sec-h"><div><h2>{n['svc_h']}</h2></div><p>{T(n['svc_p'])}</p></div>
+<div class="cmp">{grid}</div>{rest}<div class="svc-all"><a class="btn btn-dark" href="/{self.sec}/">Все {SEC_NAME[self.key].lower()}</a></div></div></section>'''
+
     def order_block(self, sel=''):
         o = self.n['order']
 
@@ -387,10 +402,13 @@ class Site:
 <div class="dist">{"".join(f'<a href="/rayony/{s}/">{E(n)} район</a>' for s, n, _ in DISTRICTS)}</div>
 <p class="subs"><b>Пригород:</b> {T(", ".join(SUBURBS))} и другие посёлки, уточняйте по телефону.</p></div></section>'''
 
-    def faq_block(self, faq, title='<em>Частые</em> вопросы'):
+    def faq_block(self, faq, title='<em>Частые</em> вопросы', arts=False):
         q = ''.join(f'<details><summary>{T(a)}</summary><p>{T(b)}</p></details>' for a, b in faq)
+        al = ''
+        if arts and self.c['articles']:
+            al = '<div class="faq-art"><h3>Полезно знать</h3>' + ''.join(f'<a href="/stati/{a["slug"]}/">{T(a["title"])}</a>' for a in self.c['articles'][:4]) + '<a class="all" href="/stati/">Все статьи</a></div>'
         return f'''<section class="sec"><div class="wrap faq-wrap"><div><h2>{title}</h2><p style="margin-top:18px;color:var(--mu)">{T('Не нашли ответ? Напишите в WhatsApp или спросите консультанта на сайте.')}</p>
-<div style="margin-top:24px">{self.btn_wa('Задать вопрос', self.n['faq_ask'])}</div></div>
+<div style="margin-top:24px">{self.btn_wa('Задать вопрос', self.n['faq_ask'])}</div>{al}</div>
 <div class="faq">{q}</div></div></section>'''
 
     def art_block(self, items=None, title='<em>Полезно</em> знать'):
@@ -430,10 +448,8 @@ class Site:
 <div class="hero-a">{self.btn_wa(n['hero_btn'], n['hero_wa'], 'btn btn-acc')}<a class="hero-ph" href="tel:{PHONE}">{PHONE_FMT}</a></div></div>
 {vis}</div>
 {self.facts()}</section>'''
-        body = hero + f'''<section class="sec" id="uslugi"><div class="wrap"><div class="sec-h"><div><h2>{n['svc_h']}</h2></div><p>{T(n['svc_p'])}</p></div>{self.svc_cards()}</div></section>''' \
-            + self.order_block() + self.grid_block(n['why_h'], n['why']) + self.grid_block(n['steps_h'], n['steps'], 'grid4', False) \
-            + self.tags_block() + self.dark_block() + self.grid_block(n['prep_h'], n['prep'], 'grid4') + self.dist_block() \
-            + self.faq_block(c['faq']) + self.art_block() + self.cta_block()
+        body = hero + self.home_services() + self.order_block() + self.grid_block(n['steps_h'], n['steps'], 'grid4') \
+            + self.dark_block() + self.dist_block(top=True) + self.faq_block(c['faq'], arts=True) + self.cta_block()
         extra = self.ld({'@context': 'https://schema.org', '@graph': [self.org(),
                          {'@type': 'WebSite', '@id': self.url + '/#site', 'url': self.url + '/', 'name': c['brand'], 'inLanguage': 'ru', 'publisher': {'@id': self.url + '/#org'}}]}) + self.faq_ld(c['faq'])
         self.page('/', c['title'], c['desc'], body, '/', extra, prio='1.0', preload=self.preload('hero'))
@@ -442,7 +458,7 @@ class Site:
         items = [('/', 'Главная'), (f'/{self.sec}/', SEC_NAME[self.key])]
         h1 = f'Услуги {self.c["whom"]} в Алматы' if self.key != 'perevozki' else 'Сыпучие материалы с доставкой в Алматы'
         body = self.inner_hero(items, T(h1), self.c['about']) + f'<section class="sec"><div class="wrap">{self.svc_cards()}</div></section>' \
-            + self.order_block() + self.tags_block() + self.cta_block()
+            + self.order_block() + self.grid_block(self.n['why_h'], self.n['why']) + self.tags_block() + self.cta_block()
         extra = self.crumbs_ld(items) + self.ld({'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': s['h'], 'url': self.surl(s, True)} for i, s in enumerate(self.c['services'])]})
         self.page(f'/{self.sec}/', f'{h1} | {PHONE_FMT}', f'{SEC_NAME[self.key]} {self.c["brand"]}: ' + ', '.join(lc(s['name']) for s in self.c['services'][:8]) + '. Алматы, все районы.',

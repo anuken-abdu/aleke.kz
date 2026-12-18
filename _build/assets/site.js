@@ -2,6 +2,9 @@
 (function(){
 'use strict';
 var AL=window.AL||{};
+/* список остальных услуг: на телефоне свёрнут, на ПК всегда открыт */
+var rest=document.querySelector('.svc-rest');
+if(rest&&window.matchMedia){var mq=matchMedia('(max-width:600px)');var setR=function(){rest.open=!mq.matches;};setR();if(mq.addEventListener)mq.addEventListener('change',setR);}
 function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 
