@@ -349,7 +349,7 @@ def css(c, key):
     if c['ink'] != '#FFFFFF':  # светлый акцент (электрик): тёмный текст на жёлтом
         todo = '.todo li{background:rgba(17,19,21,.07);border-color:rgba(17,19,21,.22)}.dark .mg .btn{background:var(--ink);color:#fff}.dark .mg .btn:hover{background:#2b2b2e}'
     for k, v in {'@SOFT@': c['soft'], '@ACC@': c['acc'], '@ACC2@': c['acc2'], '@INK@': c['ink'], '@TEXT@': c['text'], '@TINT@': c['tint'],
-                 '@WAVE@': wave, '@EMDARK@': c['em_dark'], '@EMCTA@': c['acc'] if c['ink'] == '#FFFFFF' and key != 'santexnik' else ('#5FB2FF' if key == 'santexnik' else c['acc']),
+                 '@WAVE@': wave, '@EMDARK@': c['em_dark'], '@EMCTA@': c.get('em_cta', c['acc']),
                  '@ELEKTRIK_TODO@': todo}.items():
         out = out.replace(k, v)
     return FONTS + out

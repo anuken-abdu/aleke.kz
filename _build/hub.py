@@ -11,7 +11,7 @@ OUT = os.path.join(ROOT, 'main')
 URL = 'https://aleke.kz'
 DESC = 'Aleke — сантехник, электрик и доставка сыпучих материалов в Алматы. Один номер для ремонта в квартире, доме и на стройке: +7 701 503 10 54.'
 TITLE = 'Мастера в Алматы — сантехник, электрик, сыпучие материалы | Aleke'
-COL = dict(acc='#15181C', acc2='#2b2b2e', ink='#FFFFFF', text='#0B6FC6', tint='#E3EFFA', soft='#F5F5F6', em_dark='#9CCBF5')
+COL = dict(acc='#E3101D', acc2='#C00B16', ink='#FFFFFF', text='#E3101D', tint='#FDE4E4', soft='#F5F5F6', em_dark='#0B0B0C', em_cta='#FF4651')
 VER = '2'
 
 DIRS = [('santexnik', 'Сантехник в Алматы', 'Засоры, протечки, установка сантехники, бойлеров и счётчиков, замена труб и отопление.'),
@@ -119,7 +119,7 @@ def home():
     faq = ''.join(f'<details><summary>{T(q)}</summary><p>{T(a)}</p></details>' for q, a in FAQ)
     facts = [('3', 'направления по одному номеру'), ('8', 'районов Алматы, работаем во всех'), ('₸', 'цену называем до начала работ')]
     body = f'''<section class="hero"><div class="wrap hg"><div>
-<h1>Мастера<br><em class="wave">в Алматы</em><br>для дома и стройки</h1>
+<h1>Мастера<br><em class="wave">в Алматы</em><br>для дома и&nbsp;стройки</h1>
 <p class="hero-p">{T('Сантехник, электрик и доставка сыпучих материалов. Один номер для ремонта в квартире, доме и на стройке — выезжаем по всем районам Алматы.')}</p>
 <div class="hero-a">{btn_wa('Написать в WhatsApp', 'btn btn-acc')}<a class="hero-ph" href="tel:{PHONE}">{PHONE_FMT}</a></div></div>
 <div class="pick"><h2>Выберите направление</h2><div class="links">{pick}</div></div></div>

@@ -4,7 +4,7 @@
 NICHE = {}
 
 NICHE['santexnik'] = dict(
-    color=dict(acc='#0B6FC6', acc2='#0959A0', ink='#FFFFFF', text='#0B6FC6', tint='#E3EFFA', soft='#F4F7FA', em_dark='#9CCBF5'),
+    color=dict(acc='#E3101D', acc2='#C00B16', ink='#FFFFFF', text='#E3101D', tint='#FDE4E4', soft='#F5F5F6', em_dark='#0B0B0C', em_cta='#FF4651'),
     logo=('Сантехник', 'Алматы'), tagline='Все виды сантехнических работ',
     h1=('Сантехник', 'в Алматы', 'вызов на дом'),
     hero_btn='Вызвать сантехника', hero_wa='Здравствуйте! Нужен сантехник.',
@@ -44,7 +44,7 @@ NICHE['santexnik'] = dict(
 )
 
 NICHE['elektrik'] = dict(
-    color=dict(acc='#FFC21A', acc2='#F0B000', ink='#111315', text='#D88A00', tint='#FFF2CC', soft='#F7F6F2', em_dark='#FFC21A'),
+    color=dict(acc='#E3101D', acc2='#C00B16', ink='#FFFFFF', text='#E3101D', tint='#FDE4E4', soft='#F5F5F6', em_dark='#0B0B0C', em_cta='#FF4651'),
     logo=('Электрик', 'Алматы'), tagline='Все виды электромонтажных работ',
     h1=('Электрик', 'в Алматы', 'вызов на дом'),
     hero_btn='Вызвать электрика', hero_wa='Здравствуйте! Нужен электрик.',
@@ -84,7 +84,7 @@ NICHE['elektrik'] = dict(
 )
 
 NICHE['perevozki'] = dict(
-    color=dict(acc='#D2561B', acc2='#B44514', ink='#FFFFFF', text='#D2561B', tint='#FBE5D8', soft='#F7F4F1', em_dark='#2A211B'),
+    color=dict(acc='#E3101D', acc2='#C00B16', ink='#FFFFFF', text='#E3101D', tint='#FDE4E4', soft='#F5F5F6', em_dark='#0B0B0C', em_cta='#FF4651'),
     logo=('Сыпучие', 'Алматы'), tagline='Песок, щебень, грунт с доставкой',
     h1=('Сыпучие материалы', 'в Алматы', 'с доставкой'),
     hero_btn='Рассчитать доставку', hero_wa='Здравствуйте! Нужны сыпучие материалы с доставкой.',
