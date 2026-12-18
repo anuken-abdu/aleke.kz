@@ -94,7 +94,7 @@ def banner(path, logo, tagline, title, em, sub, col, photo=None):
     for size in (100, 92, 84, 76, 68, 60, 54):
         f = _font('mont-800', size)
         lines = _wrap(d, title, f, maxw)
-        if len(lines) <= (2 if em else 3) and d.textlength(em or '', font=f) <= maxw:
+        if len(lines) <= (2 if em else 3) and max(d.textlength(x, font=f) for x in lines + [em or '']) <= maxw:
             break
     lh = int(size * 1.08)
     sf = _font('golos-400', 32)
