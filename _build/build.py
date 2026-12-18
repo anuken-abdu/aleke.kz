@@ -271,7 +271,7 @@ class Site:
         a, b = self.n['logo']
         nav = ''.join(f'<a href="{u}"' + (' aria-current="page"' if cur == u else '') + f'>{n}</a>' for u, n in self.nav())
         return f'''<header class="hd"><div class="wrap">
-<a class="logo" href="/" aria-label="{E(self.c['brand'])}, на главную"><img src="/logo.svg" width="{self.logo_w}" height="{self.logo_h}" alt="{E(self.c['brand'])}" style="--lh:{self.logo_h}"><span>{E(self.n['tagline'])}</span></a>
+<a class="logo" href="/" aria-label="{E(self.c['brand'])}, на главную"><img src="/logo.webp" width="{self.logo_w}" height="{self.logo_h}" alt="{E(self.c['brand'])}"></a>
 <nav class="nav" aria-label="Меню">{nav}</nav>
 <a class="hd-ph" href="tel:{PHONE}">{PHONE_FMT}</a>
 {self.btn_wa('WhatsApp', cls='btn btn-dark')}
@@ -290,7 +290,7 @@ class Site:
                   svc=[dict(s=s['slug'], n=s['name'], d=s['short'], u=self.surl(s)) for s in c['services']])
         return f'''<footer class="ft"><div class="wrap">
 <div class="ft-g">
- <div class="ft-brand"><img src="/logo-white.svg" width="{self.logo_w}" height="{self.logo_h}" alt="{E(c['brand'])}" loading="lazy" style="--lh:{self.logo_h}"><p>{T(c['lead'])}</p></div>
+ <div class="ft-brand"><img src="/logo-white.webp" width="{self.logo_w}" height="{self.logo_h}" alt="{E(c['brand'])}" loading="lazy"><p>{T(c['lead'])}</p></div>
  <div><h4>{SEC_NAME[self.key]}</h4><ul>{svc}<li><a href="/{self.sec}/">Все {SEC_NAME[self.key].lower()}</a></li></ul></div>
  <div><h4>Районы</h4><ul>{dist}</ul></div>
  <div><h4>Связь</h4><a class="ft-ph" href="tel:{PHONE}">{PHONE_FMT}</a><ul><li><a href="{E(self.wa())}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="/stati/">Статьи</a></li><li><a href="/kontakty/">Контакты</a></li><li><a href="/politika/">Политика конфиденциальности</a></li></ul>
@@ -631,11 +631,7 @@ class Site:
         for s in c['services']:
             og.banner(os.path.join(self.out, 'og', s['slug'] + '.png'), lg, '', s['name'], 'в Алматы', s['short'].replace('\u2011', '-'), self.col, ph(s['slug']))
         og.icons_from(self.out, os.path.join(B, 'brand', 'icon-aleke.png'))
-        for v in ('', '-white'):
-            shutil.copy(os.path.join(B, 'brand', f'{self.key}-logo{v}.svg'), os.path.join(self.out, f'logo{v}.svg'))
-        import re as _re
-        vb = _re.search(r'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"', open(os.path.join(B, 'brand', f'{self.key}-logo.svg')).read())
-        self.logo_w, self.logo_h = int(float(vb.group(1))), int(float(vb.group(2)))
+        self.logo_w, self.logo_h = og.logo_files(self.out, os.path.join(B, 'brand', f'{self.key}-logo'))
 
     def build(self):
         keep = ()

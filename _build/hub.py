@@ -40,6 +40,7 @@ def btn_tel(cls='btn btn-line', label=None):
 
 
 OGV = '1'
+LW, LH = 0, 0
 
 
 def head(path, title, desc, extra='', noindex=False):
@@ -67,7 +68,7 @@ def head(path, title, desc, extra='', noindex=False):
 <a class="skip" href="#main">К содержанию</a>
 {SPRITE}
 <header class="hd"><div class="wrap">
-<a class="logo hub-logo" href="/" aria-label="Aleke, на главную"><img src="/icon-192.png" width="192" height="192" alt=""><span class="t"><b>Aleke <em>Алматы</em></b><span>Мастера для дома и стройки</span></span></a>
+<a class="logo hub-logo" href="/" aria-label="Aleke, на главную"><img src="/logo.webp" width="{LW}" height="{LH}" alt="Aleke"><span>Мастера для дома и стройки</span></a>
 <nav class="nav" aria-label="Направления">{''.join(f'<a href="https://{SITES[k]["domain"]}/">{E(h.replace(" в Алматы", ""))}</a>' for k, h, _ in DIRS)}</nav>
 <a class="hd-ph" href="tel:{PHONE}">{PHONE_FMT}</a>
 {btn_wa('WhatsApp', 'btn btn-dark')}
@@ -81,7 +82,7 @@ def foot():
     links = ''.join(f'<li><a href="https://{SITES[k]["domain"]}/">{E(h)}</a></li>' for k, h, _ in DIRS)
     return f'''<footer class="ft"><div class="wrap">
 <div class="ft-g">
- <div class="ft-brand"><b>Aleke <em>Алматы</em></b><p>{T('Сантехник, электрик и сыпучие материалы с доставкой. Один номер для всех задач.')}</p></div>
+ <div class="ft-brand"><img src="/logo-white.webp" width="{LW}" height="{LH}" alt="Aleke" loading="lazy"><p>{T('Сантехник, электрик и сыпучие материалы с доставкой. Один номер для всех задач.')}</p></div>
  <div><h4>Направления</h4><ul>{links}</ul></div>
  <div><h4>Районы</h4><ul>{''.join(f'<li>{E(d[1])} район</li>' for d in DISTRICTS[:6])}</ul></div>
  <div><h4>Связь</h4><a class="ft-ph" href="tel:{PHONE}">{PHONE_FMT}</a><ul><li><a href="{E(wa())}" target="_blank" rel="noopener">WhatsApp</a></li></ul></div>
@@ -156,7 +157,9 @@ def w(path, s, mode='w'):
 def build():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, 'fonts'))
-    og.banner(os.path.join(OUT, 'og.png'), ('Aleke', 'Алматы'), '', 'Мастера', 'в Алматы', 'Сантехник, электрик, сыпучие материалы', COL)
+    global LW, LH
+    LW, LH = og.logo_files(OUT, os.path.join(B, 'brand', 'hub-logo'))
+    og.banner(os.path.join(OUT, 'og.png'), os.path.join(B, 'brand', 'hub-logo.png'), '', 'Мастера', 'в Алматы', 'Сантехник, электрик, сыпучие материалы', COL)
     og.icons_from(OUT, os.path.join(B, 'brand', 'icon-aleke.png'))
     global OGV
     import hashlib
@@ -164,7 +167,7 @@ def build():
     for f in ('montserrat-cyrillic-800-normal', 'montserrat-latin-800-normal', 'golos-text-cyrillic-400-normal', 'golos-text-latin-400-normal',
               'golos-text-cyrillic-600-normal', 'golos-text-latin-600-normal'):
         shutil.copy(os.path.join(B, 'fonts', f + '.woff2'), os.path.join(OUT, 'fonts'))
-    css = re.sub(r'\n\s*', '\n', style.css(COL, 'hub')).strip() + '\n.hub-logo{flex-direction:row;align-items:center;gap:12px}.hub-logo img{width:46px;height:46px;border-radius:10px}.hub-logo .t{display:flex;flex-direction:column}@media(max-width:860px){.hub-logo img{width:40px;height:40px}}\n.hub3{grid-template-columns:repeat(3,1fr)}@media(max-width:1180px){.hub3{grid-template-columns:1fr}}'
+    css = re.sub(r'\n\s*', '\n', style.css(COL, 'hub')).strip() + '\n.hub-logo img{height:46px}.ft-brand img{height:52px}@media(max-width:860px){.hub-logo img{height:38px}}\n.hub3{grid-template-columns:repeat(3,1fr)}@media(max-width:1180px){.hub3{grid-template-columns:1fr}}'
     w('site.css', css)
     shutil.copy(os.path.join(B, 'assets', 'site.js'), os.path.join(OUT, 'site.js'))
     w('index.html', home())

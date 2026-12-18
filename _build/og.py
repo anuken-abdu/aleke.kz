@@ -86,9 +86,9 @@ def banner(path, logo, tagline, title, em, sub, col, photo=None):
     # логотип: файл (PNG на прозрачном фоне) или текст (имя, акцент)
     if isinstance(logo, str):
         lg = Image.open(logo).convert('RGBA')
-        k = 0.42  # единый масштаб: надпись Aleke одной высоты на всех баннерах
-        lg = lg.resize((int(lg.width * k), int(lg.height * k)), Image.LANCZOS)
-        im.paste(lg, (56, 44), lg)
+        k = 88 / lg.height  # единая высота логотипа на всех баннерах
+        lg = lg.resize((int(lg.width * k), 88), Image.LANCZOS)
+        im.paste(lg, (56, 38), lg)
         d = ImageDraw.Draw(im)
     else:
         fl = _font('mont-800', 30)
@@ -97,16 +97,17 @@ def banner(path, logo, tagline, title, em, sub, col, photo=None):
         d.text((64 + d.textlength(a + ' ', font=fl), 52), b, font=fl, fill=text)
     # заголовок: подбираем размер, чтобы влез в 2–3 строки
     maxw = right - 64 - 40
+    sf = _font('golos-400', 32)
+    sub_lines = _wrap(d, sub, sf, maxw)[:2] if sub else []
+    top = 176  # заголовок всегда ниже логотипа с запасом
     for size in (100, 92, 84, 76, 68, 60, 54):
         f = _font('mont-800', size)
         lines = _wrap(d, title, f, maxw)
-        if len(lines) <= (2 if em else 3) and max(d.textlength(x, font=f) for x in lines + [em or '']) <= maxw:
+        lh = int(size * 1.08)
+        block = lh * (len(lines) + (1 if em else 0)) + (int(size * .3) if em else 0) + (26 + 42 * len(sub_lines) if sub_lines else 0)
+        if len(lines) <= (2 if em else 3) and max(d.textlength(x, font=f) for x in lines + [em or '']) <= maxw and block <= H - 44 - top:
             break
-    lh = int(size * 1.08)
-    sf = _font('golos-400', 32)
-    sub_lines = _wrap(d, sub, sf, maxw)[:2] if sub else []
-    block = lh * (len(lines) + (1 if em else 0)) + (int(size * .3) if em else 0) + (26 + 42 * len(sub_lines) if sub_lines else 0)
-    y = max(140, 140 + (H - 50 - 140 - block) // 2)
+    y = max(top, top + (H - 44 - top - block) // 2)
     for ln in lines:
         d.text((64, y), ln, font=f, fill=INK); y += lh
     if em:
@@ -142,3 +143,15 @@ def icons_from(out, src):
     for S, name in ((192, 'icon-192.png'), (512, 'icon-512.png'), (180, 'apple-touch-icon.png'), (32, 'favicon-32.png')):
         im.resize((S, S), Image.LANCZOS).convert('RGB').save(os.path.join(out, name))
     im.convert('RGB').save(os.path.join(out, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
+
+
+def logo_files(out, base, h=112):
+    """Логотип для сайта: тёмный (шапка) и светлый (подвал), WebP и PNG в 2x от высоты показа 56px."""
+    w = 0
+    for v in ('', '-white'):
+        lg = Image.open(f'{base}{v}.png').convert('RGBA')
+        lg = lg.resize((round(lg.width * h / lg.height), h), Image.LANCZOS)
+        lg.save(os.path.join(out, f'logo{v}.webp'), 'WEBP', quality=90, method=6)
+        lg.save(os.path.join(out, f'logo{v}.png'))
+        w = lg.width
+    return round(w / 2), h // 2
