@@ -83,12 +83,18 @@ def banner(path, logo, tagline, title, em, sub, col, photo=None):
         im.paste((0, 0, 0), (px, py + 16), sh)
         im.paste(ph, (px, py), ph)
         d = ImageDraw.Draw(im)
-    # логотип
-    fl = _font('mont-800', 30)
-    a, b = logo
-    d.text((64, 52), a, font=fl, fill=INK)
-    d.text((64 + d.textlength(a + ' ', font=fl), 52), b, font=fl, fill=text)
-    d.text((64, 92), tagline, font=_font('golos-600', 18), fill=INK)
+    # логотип: файл (PNG на прозрачном фоне) или текст (имя, акцент)
+    if isinstance(logo, str):
+        lg = Image.open(logo).convert('RGBA')
+        k = 0.42  # единый масштаб: надпись Aleke одной высоты на всех баннерах
+        lg = lg.resize((int(lg.width * k), int(lg.height * k)), Image.LANCZOS)
+        im.paste(lg, (56, 44), lg)
+        d = ImageDraw.Draw(im)
+    else:
+        fl = _font('mont-800', 30)
+        a, b = logo
+        d.text((64, 52), a, font=fl, fill=INK)
+        d.text((64 + d.textlength(a + ' ', font=fl), 52), b, font=fl, fill=text)
     # заголовок: подбираем размер, чтобы влез в 2–3 строки
     maxw = right - 64 - 40
     for size in (100, 92, 84, 76, 68, 60, 54):
@@ -128,3 +134,11 @@ def icons(out, letter, col):
     with open(os.path.join(out, 'favicon.svg'), 'w') as fh:
         fh.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="{col["acc"]}"/>'
                  f'<text x="32" y="45" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="38" text-anchor="middle" fill="{col["ink"]}">{letter}</text></svg>')
+
+
+def icons_from(out, src):
+    """Иконки сайта из квадратной картинки: favicon.ico, PNG для браузера, iPhone и приложения."""
+    im = Image.open(src).convert('RGBA')
+    for S, name in ((192, 'icon-192.png'), (512, 'icon-512.png'), (180, 'apple-touch-icon.png'), (32, 'favicon-32.png')):
+        im.resize((S, S), Image.LANCZOS).convert('RGB').save(os.path.join(out, name))
+    im.convert('RGB').save(os.path.join(out, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])

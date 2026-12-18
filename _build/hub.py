@@ -57,7 +57,7 @@ def head(path, title, desc, extra='', noindex=False):
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{URL}{path}"><meta property="og:image" content="{URL}/og.png?v={OGV}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
 <link rel="preload" href="/fonts/montserrat-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={VER}">
@@ -67,7 +67,7 @@ def head(path, title, desc, extra='', noindex=False):
 <a class="skip" href="#main">К содержанию</a>
 {SPRITE}
 <header class="hd"><div class="wrap">
-<a class="logo" href="/" aria-label="Aleke, на главную"><b>Aleke <em>Алматы</em></b><span>Мастера для дома и стройки</span></a>
+<a class="logo hub-logo" href="/" aria-label="Aleke, на главную"><img src="/icon-192.png" width="192" height="192" alt=""><span class="t"><b>Aleke <em>Алматы</em></b><span>Мастера для дома и стройки</span></span></a>
 <nav class="nav" aria-label="Направления">{''.join(f'<a href="https://{SITES[k]["domain"]}/">{E(h.replace(" в Алматы", ""))}</a>' for k, h, _ in DIRS)}</nav>
 <a class="hd-ph" href="tel:{PHONE}">{PHONE_FMT}</a>
 {btn_wa('WhatsApp', 'btn btn-dark')}
@@ -157,14 +157,14 @@ def build():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, 'fonts'))
     og.banner(os.path.join(OUT, 'og.png'), ('Aleke', 'Алматы'), '', 'Мастера', 'в Алматы', 'Сантехник, электрик, сыпучие материалы', COL)
-    og.icons(OUT, 'A', COL)
+    og.icons_from(OUT, os.path.join(B, 'brand', 'icon-aleke.png'))
     global OGV
     import hashlib
     OGV = hashlib.md5(open(os.path.join(OUT, 'og.png'), 'rb').read()).hexdigest()[:8]
     for f in ('montserrat-cyrillic-800-normal', 'montserrat-latin-800-normal', 'golos-text-cyrillic-400-normal', 'golos-text-latin-400-normal',
               'golos-text-cyrillic-600-normal', 'golos-text-latin-600-normal'):
         shutil.copy(os.path.join(B, 'fonts', f + '.woff2'), os.path.join(OUT, 'fonts'))
-    css = re.sub(r'\n\s*', '\n', style.css(COL, 'hub')).strip() + '\n.hub3{grid-template-columns:repeat(3,1fr)}@media(max-width:1180px){.hub3{grid-template-columns:1fr}}'
+    css = re.sub(r'\n\s*', '\n', style.css(COL, 'hub')).strip() + '\n.hub-logo{flex-direction:row;align-items:center;gap:12px}.hub-logo img{width:46px;height:46px;border-radius:10px}.hub-logo .t{display:flex;flex-direction:column}@media(max-width:860px){.hub-logo img{width:40px;height:40px}}\n.hub3{grid-template-columns:repeat(3,1fr)}@media(max-width:1180px){.hub3{grid-template-columns:1fr}}'
     w('site.css', css)
     shutil.copy(os.path.join(B, 'assets', 'site.js'), os.path.join(OUT, 'site.js'))
     w('index.html', home())

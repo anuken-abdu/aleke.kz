@@ -252,7 +252,7 @@ class Site:
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{self.url}{path}"><meta property="og:image" content="{self.url}{og_img}?v={self.ogv(og_img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt">
 <link rel="preload" href="/fonts/montserrat-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/golos-text-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -271,7 +271,7 @@ class Site:
         a, b = self.n['logo']
         nav = ''.join(f'<a href="{u}"' + (' aria-current="page"' if cur == u else '') + f'>{n}</a>' for u, n in self.nav())
         return f'''<header class="hd"><div class="wrap">
-<a class="logo" href="/" aria-label="{E(self.c['brand'])}, на главную"><b>{E(a)} <em>{E(b)}</em></b><span>{E(self.n['tagline'])}</span></a>
+<a class="logo" href="/" aria-label="{E(self.c['brand'])}, на главную"><img src="/logo.svg" width="{self.logo_w}" height="{self.logo_h}" alt="{E(self.c['brand'])}" style="--lh:{self.logo_h}"><span>{E(self.n['tagline'])}</span></a>
 <nav class="nav" aria-label="Меню">{nav}</nav>
 <a class="hd-ph" href="tel:{PHONE}">{PHONE_FMT}</a>
 {self.btn_wa('WhatsApp', cls='btn btn-dark')}
@@ -290,7 +290,7 @@ class Site:
                   svc=[dict(s=s['slug'], n=s['name'], d=s['short'], u=self.surl(s)) for s in c['services']])
         return f'''<footer class="ft"><div class="wrap">
 <div class="ft-g">
- <div class="ft-brand"><b>{E(a)} <em>{E(b)}</em></b><p>{T(c['lead'])}</p></div>
+ <div class="ft-brand"><img src="/logo-white.svg" width="{self.logo_w}" height="{self.logo_h}" alt="{E(c['brand'])}" loading="lazy" style="--lh:{self.logo_h}"><p>{T(c['lead'])}</p></div>
  <div><h4>{SEC_NAME[self.key]}</h4><ul>{svc}<li><a href="/{self.sec}/">Все {SEC_NAME[self.key].lower()}</a></li></ul></div>
  <div><h4>Районы</h4><ul>{dist}</ul></div>
  <div><h4>Связь</h4><a class="ft-ph" href="tel:{PHONE}">{PHONE_FMT}</a><ul><li><a href="{E(self.wa())}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="/stati/">Статьи</a></li><li><a href="/kontakty/">Контакты</a></li><li><a href="/politika/">Политика конфиденциальности</a></li></ul>
@@ -610,10 +610,16 @@ class Site:
         n, c = self.n, self.c
         ph = lambda name: next((os.path.join(B, 'photos', self.key, name + e) for e in ('.png', '.webp') if os.path.exists(os.path.join(B, 'photos', self.key, name + e))), None)
         a, b, _ = n['h1']
-        og.banner(os.path.join(self.out, 'og.png'), n['logo'], '', a, b, n['tagline'], self.col, ph('hero'))
+        lg = os.path.join(B, 'brand', f'{self.key}-logo.png')
+        og.banner(os.path.join(self.out, 'og.png'), lg, '', a, b, n['tagline'], self.col, ph('hero'))
         for s in c['services']:
-            og.banner(os.path.join(self.out, 'og', s['slug'] + '.png'), n['logo'], '', s['name'], 'в Алматы', s['short'].replace('\u2011', '-'), self.col, ph(s['slug']))
-        og.icons(self.out, {'santexnik': 'С', 'elektrik': 'Э', 'perevozki': 'П'}[self.key], self.col)
+            og.banner(os.path.join(self.out, 'og', s['slug'] + '.png'), lg, '', s['name'], 'в Алматы', s['short'].replace('\u2011', '-'), self.col, ph(s['slug']))
+        og.icons_from(self.out, os.path.join(B, 'brand', 'icon-aleke.png'))
+        for v in ('', '-white'):
+            shutil.copy(os.path.join(B, 'brand', f'{self.key}-logo{v}.svg'), os.path.join(self.out, f'logo{v}.svg'))
+        import re as _re
+        vb = _re.search(r'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"', open(os.path.join(B, 'brand', f'{self.key}-logo.svg')).read())
+        self.logo_w, self.logo_h = int(float(vb.group(1))), int(float(vb.group(2)))
 
     def build(self):
         keep = ()
