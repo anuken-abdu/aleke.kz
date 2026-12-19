@@ -12,12 +12,20 @@ B = os.path.dirname(os.path.abspath(__file__))
 API = ['_stats.js', '_device.js', '_extra.js', 'hit.js', 'stats.js', 'tg.js']
 
 
+def emblem_right(lg):
+    """Правый край знака «А»: первый пустой столбец после четверти ширины (дальше идёт черта и надпись)."""
+    a = lg.getchannel('A').point(lambda v: 255 if v > 20 else 0)
+    px = a.load()
+    for x in range(lg.width // 4, lg.width):
+        if not any(px[x, y] for y in range(lg.height)):
+            return x
+    return int(lg.width * .34)
+
+
 def avatar(path):
     """Аватарка бота: красная «А» из логотипа на белом, Telegram сам обрежет по кругу."""
     lg = Image.open(os.path.join(B, 'brand', 'hub-logo.png')).convert('RGBA')
-    a = lg.getchannel('A')
-    # знак «А» — левая часть до вертикальной черты (около 44% ширины)
-    em = lg.crop((0, 0, int(lg.width * .425), lg.height))
+    em = lg.crop((0, 0, emblem_right(lg), lg.height))
     em = em.crop(em.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
     S = 640
     k = S * .62 / max(em.width, em.height)
